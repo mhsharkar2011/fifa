@@ -1,27 +1,22 @@
 import { createApp } from 'vue';
-import { createRouter, createWebHistory } from 'vue-router';
+import router from './router';
 import App from './App.vue';
+import '../css/app.css';
 
-// Import components
-import Home from './views/Home.vue';
-import Fixtures from './views/Fixtures.vue';
-import Groups from './views/Groups.vue';
-import Knockout from './views/Knockout.vue';
-import Stadiums from './views/Stadiums.vue';
-import Statistics from './views/Statistics.vue';
+// Import axios
+import axios from 'axios';
 
-const routes = [
-    { path: '/', name: 'home', component: Home },
-    { path: '/fixtures', name: 'fixtures', component: Fixtures },
-    { path: '/groups', name: 'groups', component: Groups },
-    { path: '/knockout', name: 'knockout', component: Knockout },
-    { path: '/stadiums', name: 'stadiums', component: Stadiums },
-    { path: '/statistics', name: 'statistics', component: Statistics },
-];
+// Configure axios defaults
+axios.defaults.baseURL = '/';
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-const router = createRouter({
-    history: createWebHistory(),
-    routes,
+// Add token to requests
+axios.interceptors.request.use(config => {
+    const token = localStorage.getItem('admin_token');
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
 });
 
 const app = createApp(App);
