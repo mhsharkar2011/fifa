@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Paly;
+use App\Models\Play;
 use App\Models\Team;
 use App\Models\Stadium;
 use Illuminate\Http\Request;

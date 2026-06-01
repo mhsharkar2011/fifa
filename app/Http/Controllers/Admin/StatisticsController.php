@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Play;
 use App\Models\Team;
-use App\Models\Match;
 use Illuminate\Http\Request;
 
 class StatisticsController extends Controller
 {
     public function index()
     {
-        $totalGoals = Match::where('is_played', true)->sum('home_score') +
-                      Match::where('is_played', true)->sum('away_score');
+        $totalGoals = Play::where('is_played', true)->sum('home_score') +
+                      Play::where('is_played', true)->sum('away_score');
 
-        $totalMatches = Match::where('is_played', true)->count();
+        $totalMatches = Play::where('is_played', true)->count();
 
         // Mock data for cards (you can expand this with actual card tracking)
         $totalYellowCards = 124; // This would come from a cards table in real implementation

@@ -33,6 +33,10 @@
         @apply bg-white rounded-xl shadow-md p-4 border border-gray-100;
     }
 
+    .nav-link {
+        @apply px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-fifa-primary font-medium;
+    }
+
     .countdown-box {
         @apply bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm;
     }
@@ -53,6 +57,30 @@
 
     .animate-slide-up {
         animation: slideUp 0.8s ease-out;
+    }
+
+    .text-fifa-primary {
+        color: #1a2b4c;
+    }
+
+    .hover\:text-fifa-primary:hover {
+        color: #1a2b4c;
+    }
+
+    .bg-fifa-primary {
+        background-color: #1a2b4c;
+    }
+
+    .bg-fifa-accent {
+        background-color: #e74c3c;
+    }
+
+    .hover\:bg-fifa-accent:hover {
+        background-color: #e74c3c;
+    }
+
+    .border-fifa-gold {
+        border-color: #f1c40f;
     }
 }
 

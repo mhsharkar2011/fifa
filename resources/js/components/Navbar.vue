@@ -1,11 +1,11 @@
 <template>
-    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+    <nav class="bg-gradient-to-r from-[#1a2b4c] to-[#2c3e66] text-white shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4">
             <div class="flex justify-between items-center py-4">
                 <!-- Logo -->
                 <div class="flex items-center space-x-3 cursor-pointer" @click="$router.push('/')">
                     <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center">
-                        <span class="text-fifa-primary font-bold text-2xl">⚽</span>
+                        <span class="text-[#1a2b4c] font-bold text-2xl">⚽</span>
                     </div>
                     <div class="hidden md:block">
                         <h1 class="text-xl font-bold">FIFA World Cup</h1>
@@ -15,14 +15,25 @@
 
                 <!-- Desktop Menu -->
                 <div class="hidden md:flex space-x-6">
-                    <router-link to="/" class="nav-link" active-class="border-b-2 border-fifa-gold">
+                    <router-link to="/" class="px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-[#1a2b4c] font-medium"
+                                 active-class="border-b-2 border-[#f1c40f]">
                         Home
                     </router-link>
-                    <router-link to="/fixtures" class="nav-link">Fixtures</router-link>
-                    <router-link to="/groups" class="nav-link">Groups</router-link>
-                    <router-link to="/knockout" class="nav-link">Knockout</router-link>
-                    <router-link to="/stadiums" class="nav-link">Stadiums</router-link>
-                    <router-link to="/statistics" class="nav-link">Statistics</router-link>
+                    <router-link to="/fixtures" class="px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-[#1a2b4c] font-medium">
+                        Fixtures
+                    </router-link>
+                    <router-link to="/groups" class="px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-[#1a2b4c] font-medium">
+                        Groups
+                    </router-link>
+                    <router-link to="/knockout" class="px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-[#1a2b4c] font-medium">
+                        Knockout
+                    </router-link>
+                    <router-link to="/stadiums" class="px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-[#1a2b4c] font-medium">
+                        Stadiums
+                    </router-link>
+                    <router-link to="/statistics" class="px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-[#1a2b4c] font-medium">
+                        Statistics
+                    </router-link>
                 </div>
 
                 <!-- Mobile Menu Button -->
@@ -47,17 +58,17 @@
     </nav>
 </template>
 
-<script setup>
+<script>
 import { ref } from 'vue';
 
-const isMobileMenuOpen = ref(false);
-</script>
+export default {
+    name: 'Navbar',
+    setup() {
+        const isMobileMenuOpen = ref(false);
 
-<style scoped>
-.nav-link {
-    @apply px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:text-fifa-primary font-medium;
+        return {
+            isMobileMenuOpen
+        };
+    }
 }
-.router-link-active {
-    @apply border-b-2 border-fifa-gold text-fifa-gold;
-}
-</style>
+</script>

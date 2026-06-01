@@ -1,24 +1,41 @@
 import { createApp } from 'vue';
+import { createPinia } from 'pinia';
 import router from './router';
 import App from './App.vue';
 import '../css/app.css';
+import axiosInstance from './config/axios';
+import { autoRefreshCsrf, refreshCsrfToken } from './helpers/refreshCsrf';
 
-// Import axios
-import axios from 'axios';
+// Make axios available globally
+window.axios = axiosInstance;
 
-// Configure axios defaults
-axios.defaults.baseURL = '/';
-axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+// Initialize CSRF protection
+const initializeCsrf = async () => {
+    // Get initial CSRF token
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
-// Add token to requests
-axios.interceptors.request.use(config => {
-    const token = localStorage.getItem('admin_token');
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+    if (!csrfToken) {
+        await refreshCsrfToken();
+    } else {
+        axiosInstance.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
     }
-    return config;
-});
+
+    // Auto-refresh CSRF token
+    autoRefreshCsrf();
+};
+
+// Set default axios headers
+const token = localStorage.getItem('admin_token');
+if (token) {
+    axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+}
+
+// Initialize CSRF
+initializeCsrf();
 
 const app = createApp(App);
+const pinia = createPinia();
+
+app.use(pinia);
 app.use(router);
 app.mount('#app');

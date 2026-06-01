@@ -7,10 +7,18 @@ use App\Http\Controllers\Admin\StadiumController;
 use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\AuthController;
 
-// Public routes
+
+// CSRF token refresh endpoint
+Route::get('/csrf-token', function () {
+    return response()->json([
+        'csrf_token' => csrf_token()
+    ]);
+});
+
+// Public route for Vue SPA
 Route::get('/{any}', function () {
     return view('app');
-})->where('any', '^(?!admin).*$');
+})->where('any', '^(?!api|admin).*$');
 
 // Admin routes
 Route::prefix('admin')->group(function () {
