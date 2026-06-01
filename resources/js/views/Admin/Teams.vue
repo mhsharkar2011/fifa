@@ -8,8 +8,14 @@
             </button>
         </div>
 
+        <!-- Loading State -->
+        <div v-if="loading" class="text-center py-8">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#e74c3c]"></div>
+            <p class="mt-2">Loading...</p>
+        </div>
+
         <!-- Teams Table -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div v-else class="bg-white rounded-lg shadow overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
@@ -61,9 +67,9 @@
                             class="px-4 py-2 border rounded-lg hover:bg-gray-50">
                         Cancel
                     </button>
-                    <button @click="deleteTeam"
+                    <button @click="deleteTeam" :disabled="deleting"
                             class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
-                        Delete
+                        {{ deleting ? 'Deleting...' : 'Delete' }}
                     </button>
                 </div>
             </div>
@@ -104,9 +110,9 @@
                                 class="px-4 py-2 border rounded-lg hover:bg-gray-50">
                             Cancel
                         </button>
-                        <button type="submit"
-                                class="px-4 py-2 bg-[#e74c3c] text-white rounded-lg hover:bg-red-600">
-                            Save
+                        <button type="submit" :disabled="saving"
+                                class="px-4 py-2 bg-[#e74c3c] text-white rounded-lg hover:bg-red-600 disabled:opacity-50">
+                            {{ saving ? 'Saving...' : 'Save' }}
                         </button>
                     </div>
                 </form>
@@ -127,7 +133,9 @@ export default {
         const showConfirmModal = ref(false);
         const editingTeam = ref(null);
         const teamToDelete = ref(null);
-        const notification = ref({ show: false, message: '', type: 'success' });
+        const loading = ref(false);
+        const saving = ref(false);
+        const deleting = ref(false);
 
         const form = ref({
             name: '',
@@ -139,20 +147,27 @@ export default {
 
         const modalTitle = computed(() => editingTeam.value ? 'Edit Team' : 'Add New Team');
 
-        const showNotification = (message, type = 'success') => {
-            notification.value = { show: true, message, type };
-            setTimeout(() => {
-                notification.value.show = false;
-            }, 3000);
+        const getAuthToken = () => {
+            return localStorage.getItem('admin_token');
         };
 
         const fetchTeams = async () => {
+            loading.value = true;
             try {
-                const response = await axios.get('/api/admin/teams');
+                const token = getAuthToken();
+                const response = await axios.get('/api/admin/teams', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
                 teams.value = response.data;
+                console.log('Teams loaded:', teams.value.length);
             } catch (error) {
                 console.error('Error fetching teams:', error);
-                showNotification('Failed to load teams', 'error');
+                alert('Failed to load teams: ' + (error.response?.data?.message || error.message));
+            } finally {
+                loading.value = false;
             }
         };
 
@@ -175,19 +190,41 @@ export default {
         };
 
         const saveTeam = async () => {
+            saving.value = true;
             try {
+                const token = getAuthToken();
+                const config = {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                };
+
+                let response;
                 if (editingTeam.value) {
-                    await axios.put(`/api/admin/teams/${editingTeam.value.id}`, form.value);
-                    showNotification('Team updated successfully', 'success');
+                    response = await axios.put(`/api/admin/teams/${editingTeam.value.id}`, form.value, config);
+                    alert('Team updated successfully!');
                 } else {
-                    await axios.post('/api/admin/teams', form.value);
-                    showNotification('Team created successfully', 'success');
+                    response = await axios.post('/api/admin/teams', form.value, config);
+                    alert('Team created successfully!');
                 }
+
+                console.log('Save response:', response.data);
                 closeModal();
-                fetchTeams();
+                await fetchTeams();
+
             } catch (error) {
                 console.error('Error saving team:', error);
-                showNotification('Failed to save team', 'error');
+                let errorMsg = 'Failed to save team';
+                if (error.response?.data?.message) {
+                    errorMsg = error.response.data.message;
+                } else if (error.response?.data?.errors) {
+                    errorMsg = Object.values(error.response.data.errors).flat().join(', ');
+                }
+                alert(errorMsg);
+            } finally {
+                saving.value = false;
             }
         };
 
@@ -197,14 +234,25 @@ export default {
         };
 
         const deleteTeam = async () => {
+            deleting.value = true;
             try {
-                await axios.delete(`/api/admin/teams/${teamToDelete.value.id}`);
-                showNotification('Team deleted successfully', 'success');
+                const token = getAuthToken();
+                await axios.delete(`/api/admin/teams/${teamToDelete.value.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                alert('Team deleted successfully!');
                 showConfirmModal.value = false;
-                fetchTeams();
+                await fetchTeams();
+
             } catch (error) {
                 console.error('Error deleting team:', error);
-                showNotification('Failed to delete team', 'error');
+                alert('Failed to delete team: ' + (error.response?.data?.message || error.message));
+            } finally {
+                deleting.value = false;
             }
         };
 
@@ -224,6 +272,9 @@ export default {
             form,
             modalTitle,
             teamToDelete,
+            loading,
+            saving,
+            deleting,
             openTeamModal,
             editTeam,
             saveTeam,

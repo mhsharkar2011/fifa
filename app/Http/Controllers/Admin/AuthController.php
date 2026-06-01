@@ -11,9 +11,20 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     /**
-     * Handle login request (API)
+     * Show login form (for API)
      */
-    public function login(Request $request)
+    public function login()
+    {
+        // Return JSON response for Vue frontend
+        return response()->json([
+            'message' => 'Please provide credentials to login'
+        ], 200);
+    }
+
+    /**
+     * Handle login request
+     */
+    public function authenticate(Request $request)
     {
         $credentials = $request->validate([
             'email' => 'required|email',
@@ -57,7 +68,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle logout (API)
+     * Handle logout
      */
     public function logout(Request $request)
     {

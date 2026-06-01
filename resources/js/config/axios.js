@@ -1,39 +1,31 @@
 import axios from 'axios';
 
-// Get CSRF token from meta tag
-const getCsrfToken = () => {
-    const tokenElement = document.querySelector('meta[name="csrf-token"]');
-    return tokenElement ? tokenElement.getAttribute('content') : '';
-};
-
 // Create axios instance
 const axiosInstance = axios.create({
     baseURL: '/',
     headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-TOKEN': getCsrfToken(),
     },
-    withCredentials: true, // Important for CSRF protection
+    withCredentials: true,
 });
 
-// Request interceptor to add token and CSRF
+// Request interceptor to add token
 axiosInstance.interceptors.request.use(
     (config) => {
-        // Add auth token if exists
         const token = localStorage.getItem('admin_token');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
 
         // Add CSRF token for non-GET requests
-        if (config.method !== 'get') {
-            const csrfToken = getCsrfToken();
-            if (csrfToken) {
-                config.headers['X-CSRF-TOKEN'] = csrfToken;
-            }
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (csrfToken && config.method !== 'get') {
+            config.headers['X-CSRF-TOKEN'] = csrfToken;
         }
 
+        console.log('Request:', config.method?.toUpperCase(), config.url);
         return config;
     },
     (error) => {
@@ -41,27 +33,19 @@ axiosInstance.interceptors.request.use(
     }
 );
 
-// Response interceptor to handle errors
+// Response interceptor
 axiosInstance.interceptors.response.use(
     (response) => {
         return response;
     },
     (error) => {
-        // Handle CSRF token mismatch
-        if (error.response?.status === 419) {
-            console.error('CSRF token mismatch. Please refresh the page.');
-            // Optionally reload the page to get new CSRF token
-            window.location.reload();
-        }
-
-        // Handle unauthorized
         if (error.response?.status === 401) {
+            console.error('Unauthorized, redirecting to login');
             localStorage.removeItem('admin_token');
             localStorage.removeItem('admin_user');
             localStorage.removeItem('admin_name');
             window.location.href = '/admin/login';
         }
-
         return Promise.reject(error);
     }
 );

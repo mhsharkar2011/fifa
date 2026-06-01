@@ -11,11 +11,6 @@
                 {{ error }}
             </div>
 
-            <div v-if="csrfError" class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
-                {{ csrfError }}
-                <button @click="refreshPage" class="ml-2 underline">Refresh Page</button>
-            </div>
-
             <form @submit.prevent="handleLogin">
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-bold mb-2">Email Address</label>
@@ -40,7 +35,6 @@
                 <p class="font-semibold mb-2">Demo Credentials:</p>
                 <p>Admin: admin@fifa2026.com / password123</p>
                 <p class="mt-1">Editor: editor@fifa2026.com / password123</p>
-                <p class="mt-1">Viewer: viewer@fifa2026.com / password123</p>
             </div>
         </div>
     </div>
@@ -57,69 +51,41 @@ export default {
         const router = useRouter();
         const loading = ref(false);
         const error = ref('');
-        const csrfError = ref('');
         const form = ref({
             email: '',
             password: ''
         });
 
-        // Get CSRF token
-        const getCsrfToken = () => {
-            const tokenElement = document.querySelector('meta[name="csrf-token"]');
-            return tokenElement ? tokenElement.getAttribute('content') : '';
-        };
-
-        // Refresh page to get new CSRF token
-        const refreshPage = () => {
-            window.location.reload();
-        };
-
         const handleLogin = async () => {
             loading.value = true;
             error.value = '';
-            csrfError.value = '';
 
             try {
-                // Make sure CSRF token is set
-                const csrfToken = getCsrfToken();
-                if (!csrfToken) {
-                    csrfError.value = 'CSRF token not found. Please refresh the page.';
-                    loading.value = false;
-                    return;
-                }
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
                 const response = await axios.post('/admin/login', form.value, {
                     headers: {
-                        'X-CSRF-TOKEN': csrfToken,
-                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
                     },
-                    withCredentials: true,
+                    withCredentials: true
                 });
 
                 if (response.data.success) {
-                    // Store token and user data
                     localStorage.setItem('admin_token', response.data.token);
                     localStorage.setItem('admin_user', JSON.stringify(response.data.user));
                     localStorage.setItem('admin_name', response.data.user.name);
 
-                    // Set default axios header
                     axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.token}`;
 
-                    // Redirect to dashboard
                     await router.push('/admin/dashboard');
                 } else {
                     error.value = response.data.message || 'Login failed';
                 }
             } catch (err) {
                 console.error('Login error:', err);
-
-                if (err.response?.status === 419) {
-                    csrfError.value = 'CSRF token expired. Please refresh the page and try again.';
-                } else if (err.response?.status === 401) {
-                    error.value = 'Invalid credentials. Please try again.';
-                } else {
-                    error.value = err.response?.data?.message || 'Login failed. Please try again.';
-                }
+                error.value = err.response?.data?.message || 'Invalid credentials. Please try again.';
             } finally {
                 loading.value = false;
             }
@@ -129,10 +95,23 @@ export default {
             form,
             loading,
             error,
-            csrfError,
-            handleLogin,
-            refreshPage
+            handleLogin
         };
     }
-}
+};
 </script>
+
+<style scoped>
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.animate-bounce {
+    animation: bounce 1s ease-in-out infinite;
+}
+</style>
