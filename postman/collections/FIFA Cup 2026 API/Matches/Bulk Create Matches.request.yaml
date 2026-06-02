@@ -1,0 +1,25 @@
+$kind: http-request
+name: Bulk Create Matches
+method: POST
+url: '{{base_url}}/api/v1/matches/bulk'
+order: 10000
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "matches": [
+        {
+          "home_team_id": 1,
+          "away_team_id": 2,
+          "stadium_id": 1,
+          "match_datetime": "2026-06-11T18:00:00",
+          "stage": "Group Stage",
+          "group_name": "A"
+        }
+      ]
+    }

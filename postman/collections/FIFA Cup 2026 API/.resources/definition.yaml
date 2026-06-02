@@ -1,0 +1,26 @@
+$kind: collection
+name: FIFA Cup 2026 API
+variables:
+  - key: base_url
+    value: 'http://localhost:8000'
+  - key: auth_token
+    value: ''
+  - key: team_id
+    value: '1'
+  - key: stadium_id
+    value: '1'
+  - key: match_id
+    value: '1'
+  - key: user_id
+    value: '1'
+  - key: group
+    value: A
+  - key: date
+    value: '2026-06-11'
+  - key: stage
+    value: 'Group Stage'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{auth_token}}'

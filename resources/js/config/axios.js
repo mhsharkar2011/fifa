@@ -1,18 +1,18 @@
 import axios from 'axios';
 
-// Create axios instance
-const axiosInstance = axios.create({
-    baseURL: '/',
+// Create axios instance with base configuration
+const api = axios.create({
+    baseURL: '/api', // This will prefix all requests with /api
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
     },
-    withCredentials: true,
+    withCredentials: true, // Important for cookies/session
 });
 
-// Request interceptor to add token
-axiosInstance.interceptors.request.use(
+// Request interceptor to add auth token
+api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('admin_token');
         if (token) {
@@ -25,7 +25,6 @@ axiosInstance.interceptors.request.use(
             config.headers['X-CSRF-TOKEN'] = csrfToken;
         }
 
-        console.log('Request:', config.method?.toUpperCase(), config.url);
         return config;
     },
     (error) => {
@@ -33,21 +32,32 @@ axiosInstance.interceptors.request.use(
     }
 );
 
-// Response interceptor
-axiosInstance.interceptors.response.use(
+// Response interceptor for error handling
+api.interceptors.response.use(
     (response) => {
         return response;
     },
     (error) => {
         if (error.response?.status === 401) {
-            console.error('Unauthorized, redirecting to login');
+            // Token expired or invalid
             localStorage.removeItem('admin_token');
             localStorage.removeItem('admin_user');
             localStorage.removeItem('admin_name');
-            window.location.href = '/admin/login';
+
+            // Redirect to login if not already there
+            if (!window.location.pathname.includes('/admin/login')) {
+                window.location.href = '/admin/login';
+            }
         }
+
+        if (error.response?.status === 419) {
+            // CSRF token mismatch
+            console.error('CSRF token mismatch. Refresh page.');
+            window.location.reload();
+        }
+
         return Promise.reject(error);
     }
 );
 
-export default axiosInstance;
+export default api;

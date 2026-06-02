@@ -1,0 +1,10 @@
+$kind: http-request
+name: Get Matches by Stage
+method: GET
+url: '{{base_url}}/api/v1/matches/stage/{{stage}}'
+order: 4000
+auth:
+  type: noauth
+headers:
+  - key: Accept
+    value: application/json

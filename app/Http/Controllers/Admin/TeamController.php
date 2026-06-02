@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Log;
 
 class TeamController extends Controller
 {
-    /**
-     * Display a listing of teams.
-     */
     public function index()
     {
         try {
@@ -23,9 +20,6 @@ class TeamController extends Controller
         }
     }
 
-    /**
-     * Store a newly created team.
-     */
     public function store(Request $request)
     {
         try {
@@ -34,14 +28,14 @@ class TeamController extends Controller
             $validated = $request->validate([
                 'name' => 'required|string|max:100',
                 'country_code' => 'required|string|size:3',
-                'flag_emoji' => 'required|string',
-                'group_name' => 'nullable|string|size:1',
-                'fifa_ranking' => 'nullable|string',
+                'flag_emoji' => 'required|string|max:10',
+                'group_name' => 'nullable|string|max:1',
+                'fifa_ranking' => 'nullable|string|max:10',
             ]);
 
             $team = Team::create($validated);
 
-            Log::info('Team created:', $team->toArray());
+            Log::info('Team created successfully:', ['id' => $team->id]);
 
             return response()->json([
                 'success' => true,
@@ -49,12 +43,6 @@ class TeamController extends Controller
                 'data' => $team
             ], 201);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
         } catch (\Exception $e) {
             Log::error('Error creating team: ' . $e->getMessage());
             return response()->json([
@@ -64,27 +52,26 @@ class TeamController extends Controller
         }
     }
 
-    /**
-     * Update the specified team.
-     */
-    public function update(Request $request, Team $team)
+    public function update(Request $request, int $id)
     {
         try {
-            Log::info('Update team request:', ['id' => $team->id, 'data' => $request->all()]);
+            Log::info('Update team request:', ['id' => $id, 'data' => $request->all()]);
+
+            $team = Team::find($id);
+
+            if (!$team) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Team not found'
+                ], 404);
+            }
 
             $validated = $request->validate([
                 'name' => 'required|string|max:100',
                 'country_code' => 'required|string|size:3',
-                'flag_emoji' => 'required|string',
-                'group_name' => 'nullable|string|size:1',
-                'fifa_ranking' => 'nullable|string',
-                'points' => 'nullable|integer',
-                'played' => 'nullable|integer',
-                'won' => 'nullable|integer',
-                'drawn' => 'nullable|integer',
-                'lost' => 'nullable|integer',
-                'goals_for' => 'nullable|integer',
-                'goals_against' => 'nullable|integer',
+                'flag_emoji' => 'required|string|max:10',
+                'group_name' => 'nullable|string|max:1',
+                'fifa_ranking' => 'nullable|string|max:10',
             ]);
 
             $team->update($validated);
@@ -104,17 +91,25 @@ class TeamController extends Controller
         }
     }
 
-    /**
-     * Remove the specified team.
-     */
-    public function destroy(Team $team)
+    public function destroy(int $id)
     {
         try {
+            $team = Team::find($id);
+
+            if (!$team) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Team not found'
+                ], 404);
+            }
+
             $team->delete();
+
             return response()->json([
                 'success' => true,
                 'message' => 'Team deleted successfully'
             ]);
+
         } catch (\Exception $e) {
             Log::error('Error deleting team: ' . $e->getMessage());
             return response()->json([

@@ -1,50 +1,86 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\TeamController;
+use App\Http\Controllers\API\StadiumController;
+use App\Http\Controllers\API\MatchController;
 use App\Http\Controllers\API\AuthController;
-use App\Http\Controllers\Admin\TeamController;
-use App\Http\Controllers\Admin\StadiumController;
-use App\Http\Controllers\Admin\MatchController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\StatisticsController;
+use App\Http\Controllers\API\DashboardController;
 
-// Public API routes
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+/*
+|--------------------------------------------------------------------------
+| API Routes for FIFA World Cup 2026
+|--------------------------------------------------------------------------
+*/
 
-// Protected API routes
-Route::middleware(['auth:sanctum'])->group(function () {
+// Public routes (no authentication required)
+Route::prefix('v1')->group(function () {
+    // Public team routes
+    Route::get('/teams', [TeamController::class, 'index']);
+    Route::get('/teams/{id}', [TeamController::class, 'show']);
+    Route::get('/teams/group/{group}', [TeamController::class, 'getByGroup']);
+
+    // Public stadium routes
+    Route::get('/stadia', [StadiumController::class, 'index']);
+    Route::get('/stadia/{id}', [StadiumController::class, 'show']);
+
+    // Public match routes
+    Route::get('/matches', [MatchController::class, 'index']);
+    Route::get('/matches/{id}', [MatchController::class, 'show']);
+    Route::get('/matches/date/{date}', [MatchController::class, 'getByDate']);
+    Route::get('/matches/stage/{stage}', [MatchController::class, 'getByStage']);
+
     // Auth routes
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+});
+
+// Protected routes (authentication required)
+Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
+
+    // User profile routes (authenticated users)
+    Route::get('/profile', [AuthController::class, 'profile']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/user', [AuthController::class, 'user']);
-    Route::put('/user/profile', [AuthController::class, 'updateProfile']);
-    Route::put('/user/password', [AuthController::class, 'changePassword']);
 
-    // Admin only routes
-    Route::middleware(['role:admin,editor'])->group(function () {
-        // Dashboard
-        Route::get('/admin/dashboard', [DashboardController::class, 'getStats']);
+    // Editor routes (editor and admin access)
+    Route::middleware(['editor'])->group(function () {
+        // Team management
+        Route::post('/teams', [TeamController::class, 'store']);
+        Route::put('/teams/{id}', [TeamController::class, 'update']);
+        Route::patch('/teams/{id}', [TeamController::class, 'update']);
 
-        // Teams
-        Route::get('/admin/teams', [TeamController::class, 'index']);
-        Route::post('/admin/teams', [TeamController::class, 'store']);
-        Route::put('/admin/teams/{team}', [TeamController::class, 'update']);
-        Route::delete('/admin/teams/{team}', [TeamController::class, 'destroy']);
+        // Stadium management
+        Route::post('/stadia', [StadiumController::class, 'store']);
+        Route::put('/stadia/{id}', [StadiumController::class, 'update']);
+        Route::patch('/stadia/{id}', [StadiumController::class, 'update']);
 
-        // Stadiums
-        Route::get('/admin/stadiums', [StadiumController::class, 'index']);
-        Route::post('/admin/stadiums', [StadiumController::class, 'store']);
-        Route::put('/admin/stadiums/{stadium}', [StadiumController::class, 'update']);
-        Route::delete('/admin/stadiums/{stadium}', [StadiumController::class, 'destroy']);
+        // Match management
+        Route::post('/matches', [MatchController::class, 'store']);
+        Route::put('/matches/{id}', [MatchController::class, 'update']);
+        Route::patch('/matches/{id}', [MatchController::class, 'update']);
+        Route::patch('/matches/{id}/score', [MatchController::class, 'updateScore']);
+    });
 
-        // Matches
-        Route::get('/admin/matches', [MatchController::class, 'index']);
-        Route::post('/admin/matches', [MatchController::class, 'store']);
-        Route::put('/admin/matches/{match}', [MatchController::class, 'update']);
-        Route::delete('/admin/matches/{match}', [MatchController::class, 'destroy']);
+    // Admin only routes (full access)
+    Route::middleware(['admin'])->group(function () {
+        // Delete operations
+        Route::delete('/teams/{id}', [TeamController::class, 'destroy']);
+        Route::delete('/stadia/{id}', [StadiumController::class, 'destroy']);
+        Route::delete('/matches/{id}', [MatchController::class, 'destroy']);
 
-        // Statistics
-        Route::get('/admin/statistics', [StatisticsController::class, 'index']);
-        Route::get('/admin/groups', [StatisticsController::class, 'groups']);
+        // Bulk operations
+        Route::post('/teams/bulk', [TeamController::class, 'bulkStore']);
+        Route::post('/matches/bulk', [MatchController::class, 'bulkStore']);
+
+        // Dashboard & analytics
+        Route::get('/admin/dashboard', [DashboardController::class, 'index']);
+        Route::get('/admin/statistics', [DashboardController::class, 'statistics']);
+        Route::get('/admin/users', [DashboardController::class, 'users']);
+        Route::put('/admin/users/{id}/role', [DashboardController::class, 'updateUserRole']);
+
+        // Tournament settings
+        Route::post('/tournament/generate-fixtures', [MatchController::class, 'generateFixtures']);
+        Route::post('/tournament/reset', [MatchController::class, 'resetTournament']);
     });
 });

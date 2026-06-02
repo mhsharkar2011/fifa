@@ -1,0 +1,8 @@
+$kind: http-request
+name: Generate Fixtures
+method: POST
+url: '{{base_url}}/api/v1/tournament/generate-fixtures'
+order: 1000
+headers:
+  - key: Accept
+    value: application/json

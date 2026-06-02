@@ -1,0 +1,27 @@
+$kind: http-request
+name: Create Team
+method: POST
+url: '{{base_url}}/api/v1/teams'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Brazil",
+      "country_code": "BRA",
+      "flag_emoji": "🇧🇷",
+      "group_name": "A",
+      "fifa_ranking": 1,
+      "points": 0,
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goals_for": 0,
+      "goals_against": 0
+    }

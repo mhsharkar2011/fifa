@@ -1,0 +1,10 @@
+$kind: http-request
+name: Get Match
+method: GET
+url: '{{base_url}}/api/v1/matches/{{match_id}}'
+order: 2000
+auth:
+  type: noauth
+headers:
+  - key: Accept
+    value: application/json

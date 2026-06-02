@@ -1,0 +1,8 @@
+$kind: http-request
+name: Delete Stadium
+method: DELETE
+url: '{{base_url}}/api/v1/stadia/{{stadium_id}}'
+order: 6000
+headers:
+  - key: Accept
+    value: application/json

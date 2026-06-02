@@ -1,0 +1,25 @@
+$kind: http-request
+name: Update Match
+method: PUT
+url: '{{base_url}}/api/v1/matches/{{match_id}}'
+order: 6000
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "home_team_id": 1,
+      "away_team_id": 2,
+      "stadium_id": 1,
+      "match_datetime": "2026-06-11T18:00:00",
+      "stage": "Group Stage",
+      "group_name": "A",
+      "home_score": 2,
+      "away_score": 1,
+      "is_played": true,
+      "status": "completed"
+    }

@@ -11,38 +11,31 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    /**
-     * Register a new user
-     */
     public function register(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'sometimes|string|in:admin,editor,viewer'
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role ?? 'viewer',
+            'role' => 'viewer' // Default role
         ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json([
             'success' => true,
-            'message' => 'User registered successfully',
+            'message' => 'Registration successful',
             'user' => $user,
-            'token' => $token,
+            'token' => $token
         ], 201);
     }
 
-    /**
-     * Login user
-     */
     public function login(Request $request)
     {
         $request->validate([
@@ -57,7 +50,7 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $request->email)->first();
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json([
             'success' => true,
@@ -66,38 +59,21 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $user->role,
+                'role' => $user->role
             ],
             'token' => $token,
+            'token_type' => 'Bearer'
         ]);
     }
 
-    /**
-     * Logout user
-     */
-    public function logout(Request $request)
+    public function profile(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
-
         return response()->json([
             'success' => true,
-            'message' => 'Logged out successfully',
+            'data' => $request->user()
         ]);
     }
 
-    /**
-     * Get authenticated user
-     */
-    public function user(Request $request)
-    {
-        return response()->json([
-            'user' => $request->user(),
-        ]);
-    }
-
-    /**
-     * Update user profile
-     */
     public function updateProfile(Request $request)
     {
         $user = $request->user();
@@ -125,35 +101,17 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Profile updated successfully',
-            'user' => $user,
+            'data' => $user
         ]);
     }
 
-    /**
-     * Change password
-     */
-    public function changePassword(Request $request)
+    public function logout(Request $request)
     {
-        $request->validate([
-            'current_password' => 'required',
-            'new_password' => 'required|string|min:8|confirmed',
-        ]);
-
-        $user = $request->user();
-
-        if (!Hash::check($request->current_password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Current password is incorrect',
-            ], 422);
-        }
-
-        $user->password = Hash::make($request->new_password);
-        $user->save();
+        $request->user()->currentAccessToken()->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Password changed successfully',
+            'message' => 'Logged out successfully'
         ]);
     }
 }

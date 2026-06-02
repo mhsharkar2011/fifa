@@ -1,0 +1,10 @@
+$kind: http-request
+name: Get Teams by Group
+method: GET
+url: '{{base_url}}/api/v1/teams/group/{{group}}'
+order: 3000
+auth:
+  type: noauth
+headers:
+  - key: Accept
+    value: application/json

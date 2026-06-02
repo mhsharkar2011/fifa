@@ -1,0 +1,31 @@
+$kind: http-request
+name: Bulk Create Teams
+method: POST
+url: '{{base_url}}/api/v1/teams/bulk'
+order: 8000
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "teams": [
+        {
+          "name": "Brazil",
+          "country_code": "BRA",
+          "flag_emoji": "🇧🇷",
+          "group_name": "A",
+          "fifa_ranking": 1
+        },
+        {
+          "name": "Argentina",
+          "country_code": "ARG",
+          "flag_emoji": "🇦🇷",
+          "group_name": "B",
+          "fifa_ranking": 2
+        }
+      ]
+    }

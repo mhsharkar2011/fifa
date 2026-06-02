@@ -1,0 +1,23 @@
+$kind: http-request
+name: Update Stadium
+method: PATCH
+url: '{{base_url}}/api/v1/stadia/{{stadium_id}}'
+order: 5000
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "MetLife Stadium",
+      "city": "East Rutherford",
+      "country": "United States",
+      "country_code": "USA",
+      "capacity": "82500",
+      "year_opened": 2010,
+      "matches_count": 8,
+      "description": "Home of the 2026 FIFA World Cup Final"
+    }
